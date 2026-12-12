@@ -22,7 +22,7 @@ a route/redirect/slug change, a new locale, an analytics tweak — update the
 relevant file here in the same change.** These docs exist so work starts from a
 current map instead of re-reading the whole app each time; a stale doc is worse
 than none. Prefer a small precise edit near the affected section over a full
-rewrite, and keep the repo-level `CLAUDE.md` landing summary in sync when a
+rewrite, and keep the repo-level [`AGENTS.md`](../../../AGENTS.md) summary in sync when a
 high-level fact changes.
 
 ## Fast facts
