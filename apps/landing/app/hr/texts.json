@@ -2,7 +2,7 @@
   "htmlLang": "hr",
   "htmlDir": "ltr",
   "meta": {
-    "title": "Digitalni jelovnik, kuhinjski ekran i rezervacije — QRgine",
+    "title": "Digitalni jelovnik, kuhinjski ekran i rezervacije — IQ Rest",
     "description": "Vodite restoran iz jedne aplikacije: višejezični digitalni jelovnik, kuhinjski ekran i 0-24 rezervacije. Pokrenite u 5 minuta. 14 dana besplatno, bez kartice.",
     "canonical": "https://iq-rest.com/hr",
     "ogLocale": "hr_HR",
@@ -10,7 +10,7 @@
     "ogDescription": "Vodite restoran iz jedne aplikacije: višejezični digitalni jelovnik, kuhinjski ekran i 0-24 rezervacije. Pokrenite u 5 minuta. 14 dana besplatno, bez kartice."
   },
   "jsonLd": {
-    "appName": "QRgine — Platforma za upravljanje restoranom"
+    "appName": "IQ Rest — Platforma za upravljanje restoranom"
   },
   "ctaText": "Isprobajte besplatno",
   "homeCtaText": "Isprobajte besplatno",
@@ -82,7 +82,7 @@
     "quoteStart": "Supruga i ja vodili smo vlastiti kafić i znamo kako izgleda radni dan u ugostiteljstvu iznutra: zaprimanje narudžbi, rezervacije, rad u sali i kuhinji. Htjeli smo jedan alat — moderan, jednostavan za postavljanje i jasan na prvi pogled —",
     "quoteAccent": "tako se rodila ideja za platformu koju sada gradimo za druge ugostitelje.",
     "sign": "Bogdan Sokolov · osnivač, bivši vlasnik kafića",
-    "photoAlt": "Bogdan Sokolov, osnivač QRginea"
+    "photoAlt": "Bogdan Sokolov, osnivač IQ Resta"
   },
   "pricing": {
     "badge": "Bez provizija · Bez ugovora",
@@ -108,7 +108,7 @@
     "headingAccent": "pitanja",
     "sub": "Što ugostitelji najčešće pitaju prije registracije. Ako ne nalazite odgovor — pošaljite nam poruku na WhatsApp, odgovaraju stvarni ljudi, a ne botovi.",
     "whatsappCta": "Javite nam se na WhatsApp",
-    "whatsappPrefill": "Poštovani, imam pitanje o QRgineu",
+    "whatsappPrefill": "Poštovani, imam pitanje o IQ Restu",
     "items": [
       {
         "q": "Što uključuje probni rok i što se događa nakon njega?",
@@ -192,7 +192,7 @@
     "button": "Složi moj paket"
   },
   "footer": {
-    "copyrightTemplate": "© {year} QRgine. Sva prava pridržana.",
+    "copyrightTemplate": "© {year} IQ Rest. Sva prava pridržana.",
     "featuresHeading": "Mogućnosti",
     "featureLinks": [
       {
@@ -260,7 +260,7 @@
     }
   },
   "blog": {
-    "metaTitle": "Blog o tehnologiji za restorane — QRgine",
+    "metaTitle": "Blog o tehnologiji za restorane — IQ Rest",
     "metaDescription": "Vodiči i usporedbe o digitalnim jelovnicima, QR narudžbama, kuhinjskim zaslonima i rezervacijama — praktično štivo za ugostitelje.",
     "title": "Blog",
     "intro": "Vodiči i usporedbe o digitalnim jelovnicima, QR narudžbama, kuhinjskim zaslonima i vođenju restorana.",

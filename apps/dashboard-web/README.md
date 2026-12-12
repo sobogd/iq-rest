@@ -1,4 +1,4 @@
-# QRgine Dashboard Web
+# IQ Rest Dashboard Web
 
 Vite + React + TanStack Router/Query + Tailwind v4 + react-i18next.
 

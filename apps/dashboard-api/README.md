@@ -1,6 +1,6 @@
-# QRgine Dashboard API
+# IQ Rest Dashboard API
 
-NestJS + Prisma backend for the QRgine dashboard web app.
+NestJS + Prisma backend for the IQ Rest dashboard web app.
 
 ## Setup
 

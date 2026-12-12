@@ -55,11 +55,11 @@ export const metadata: Metadata = {
     title: TEXTS.meta.ogTitle,
     description: TEXTS.meta.ogDescription,
     url: TEXTS.meta.canonical,
-    siteName: "QRgine",
+    siteName: "IQ Rest",
     locale: TEXTS.meta.ogLocale,
     alternateLocale: ogAlternateLocales(TEXTS.meta.ogLocale),
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "QRgine" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "IQ Rest" }],
   },
   twitter: {
     card: "summary_large_image",

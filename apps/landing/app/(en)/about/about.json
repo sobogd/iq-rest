@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "About QRgine — Who We Are, Contacts and Legal Details",
-    "description": "Who is behind QRgine, how to reach us and the service operator's details: email, WhatsApp, legal information.",
+    "title": "About IQ Rest — Who We Are, Contacts and Legal Details",
+    "description": "Who is behind IQ Rest, how to reach us and the service operator's details: email, WhatsApp, legal information.",
     "canonical": "https://iq-rest.com/about",
     "ogLocale": "en_US",
-    "ogTitle": "About QRgine",
-    "ogDescription": "Who is behind QRgine, support contacts and the service operator's legal details."
+    "ogTitle": "About IQ Rest",
+    "ogDescription": "Who is behind IQ Rest, support contacts and the service operator's legal details."
   },
   "heading": "From our own café",
   "headingAccent": "to a platform for restaurants",
@@ -25,14 +25,14 @@
     },
     {
       "value": "{count}",
-      "label": "venues run on QRgine"
+      "label": "venues run on IQ Rest"
     },
     {
       "value": "15",
       "label": "countries where our clients are"
     }
   ],
-  "waPrefill": "Hello, I have a question about QRgine",
+  "waPrefill": "Hello, I have a question about IQ Rest",
   "contacts": [
     {
       "icon": "Mail",

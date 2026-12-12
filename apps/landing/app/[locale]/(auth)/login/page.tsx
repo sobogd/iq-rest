@@ -9,7 +9,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const { auth } = await getLandingChrome(locale);
   return {
-    title: `${auth.metaSignIn} · QRgine`,
+    title: `${auth.metaSignIn} · IQ Rest`,
     robots: { index: false, follow: true },
   };
 }

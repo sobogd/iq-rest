@@ -43,7 +43,7 @@ function build(
       title,
       description,
       url: canonical,
-      siteName: "QRgine",
+      siteName: "IQ Rest",
       locale: ogLocale,
       alternateLocale: ogAlternateLocales(ogLocale),
       type: ogType,

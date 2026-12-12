@@ -6,11 +6,12 @@ interface LogoProps {
 }
 
 export function Logo({ height = 40, className }: LogoProps) {
-  const width = Math.round(height * 3.36);
+  // Original aspect ratio: 525x113 ≈ 4.65:1
+  const width = Math.round(height * 4.65);
   return (
     <Image
-      src="/wordmark.svg"
-      alt="QRgine"
+      src="/iq-rest-logo.png"
+      alt="IQ Rest"
       width={width}
       height={height}
       className={className}

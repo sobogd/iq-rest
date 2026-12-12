@@ -10,7 +10,7 @@ function plain(text: string): string {
 
 const ORG = {
   "@type": "Organization",
-  name: "QRgine",
+  name: "IQ Rest",
   url: SITE,
   logo: { "@type": "ImageObject", url: `${SITE}/icon.png` },
 };
@@ -43,7 +43,7 @@ export function blogBreadcrumbJsonLd(
   articleTitle?: string,
 ): string {
   const items = [
-    { name: "QRgine", item: locale === "en" ? SITE : `${SITE}/${locale}` },
+    { name: "IQ Rest", item: locale === "en" ? SITE : `${SITE}/${locale}` },
     { name: blogLabel, item: `${SITE}${localePath(locale, "/blog")}` },
     ...(entry && articleTitle
       ? [{ name: plain(articleTitle), item: `${SITE}${localePath(locale, `/blog/${entry.id}`)}` }]
