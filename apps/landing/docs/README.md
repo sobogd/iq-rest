@@ -4,8 +4,8 @@ Next.js 15 App Router marketing site for **IQ Rest** at `iq-rest.com`. 35 locale
 almost fully statically generated, plus the first-party auth pages (login /
 register) and the in-product help guide.
 
-This folder is the detailed reference for the landing. The repo-level
-[`../../CLAUDE.md`](../../CLAUDE.md) keeps only a short summary and links here.
+This folder is the detailed reference for the landing. Deployment lives in
+[`../../../docs/DEPLOY-RUNBOOK.md`](../../../docs/DEPLOY-RUNBOOK.md).
 
 ## Files
 
@@ -30,7 +30,8 @@ high-level fact changes.
 - **Local dev:** part of the monorepo — `cd iq-rest && ./scripts/dev.sh`; landing
   on `http://localhost:8001`.
 - **Prod:** `next start -p 8123`, pm2 process `iq-rest`, host `iq-rest.com`.
-  Deploy: `gh workflow run deploy.yml -f service=landing`.
+  Deploy: `bash deploy.sh landing` from the repo root (device-side build; see
+  [`../../../docs/DEPLOY-RUNBOOK.md`](../../../docs/DEPLOY-RUNBOOK.md)).
 - **Package name: `iq-rest-landing`** (renamed from legacy `soqrmenuweb` 2026-08-15).
 - **Gate before hand-off:** `npm run typecheck` (repo-wide `lint` is broken —
   pre-existing ESLint v9 issue). Never self-test; the owner tests and deploys.

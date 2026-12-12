@@ -1,106 +1,111 @@
-# Deploy runbook — monorepo cutover (zero-downtime)
+# Deploy runbook — deploys run from the dev device
 
-This is the **one-time** server-side preparation + cutover for moving prod from the
-five legacy repos to this monorepo. Nothing here runs automatically. Do each step
-from a real interactive shell on the server (the assistant's non-interactive SSH
-can't reliably reach prod). Prod keeps running on the old setup until you choose to
-cut over; every step below is reversible.
-
-Server: `deployer@<prod>` (via Tailscale). Web: nginx. Processes: pm2.
+There is no CI deploy. `deploy.sh` in the repo root builds **on the dev device**
+(android/arm64) and ships only compiled output to prod. The GitHub Actions workflow
+was deleted (commit `b5e5e5bd`); `ci.yml` (typecheck on push) stays.
 
 ```
-landing          /home/deploy/apps/iq-rest                 pm2 iq-rest        Next :8123
+landing          /home/deploy/apps/iq-rest                 pm2 iq-rest        Next :8123   nginx iq-rest.com
 dashboard-api    /home/deploy/apps/iq-rest-dashboard-api   pm2 dashboard-api  Nest :8130
-public-menu-api  /home/deploy/apps/iq-rest-public-menu-api pm2 public-menu-api Nest :8131
-dashboard-web    /home/deploy/apps/iq-rest-dashboard       nginx static
-public-menu      /home/deploy/apps/iq-rest-public-menu     nginx static
+public-menu-api  /home/deploy/apps/iq-rest-public-menu-api pm2 public-menu-api Nest :8131  cluster x2
+dashboard-web    /home/deploy/apps/iq-rest-dashboard       nginx static (current -> releases/<sha>)
+public-menu      /home/deploy/apps/iq-rest-public-menu     nginx static (current -> releases/<sha>)
 ```
 
----
+Server: `deployer@46.225.143.221`, linux/**arm64**, nginx + pm2. The device is also
+arm64, but with bionic libc — so **`node_modules` and `.env` are never shipped**:
+the server keeps its own linux/glibc tree (argon2, sharp, prisma engines) and its own
+per-app `.env`. Only `dist/` and `.next/` cross the wire.
 
-## 0. Prereqs
-
-- Working interactive SSH as `deployer` on prod.
-- GitHub repo secrets set (step 1).
-- A low-traffic window for the one pm2 fork→cluster switch (step 3b: ~1-2s restart).
-
-## 1. GitHub repo secrets (no prod impact)
-
-`deploy.yml` reads these. Set from the local root `.env` (values never printed):
-
-```
-SERVER_IP  SSH_KEY  DATABASE_URL
-VITE_API_URL VITE_APP_URL VITE_PUBLIC_MENU_URL VITE_ADMIN_EMAIL_DOMAIN
-VITE_GOOGLE_MAPS_API_KEY VITE_GOOGLE_CLIENT_ID VITE_GOOGLE_MAPS_KEY
-NEXT_PUBLIC_MAPS_API_KEY NEXT_PUBLIC_APP_URL
-```
-(plus every backend secret each Node app's `.env` needs — these live in the per-app
-`.env` on the server already; the monorepo deploy ships the bundle and reuses the
-existing server `.env`, so only build-time `VITE_*` / `NEXT_PUBLIC_*` + SSH + DB are
-required as Actions secrets.)
-
-`gh secret set NAME -R sobogd/iq-rest < value` — needs admin on the repo.
-
-## 2. Static: switch nginx to a `current` symlink (zero-downtime)
-
-Per static app (`iq-rest-dashboard`, `iq-rest-public-menu`). Example for dashboard:
+## Usage
 
 ```bash
-cd /home/deploy/apps/iq-rest-dashboard
-mkdir -p releases
-ln -sfn dashboard current          # current -> the bundle nginx serves right now
+bash deploy.sh                              # every service that lags behind HEAD
+bash deploy.sh landing                      # one service
+SKIP_BUILD=1 bash deploy.sh dashboard-api   # ship the dist/ that is already built
+MIGRATE=1    bash deploy.sh landing         # + prisma migrate deploy through an SSH tunnel
+FORCE=1      bash deploy.sh X               # dirty worktree / changed lockfile
 ```
-Then point nginx `root` at `.../current` (instead of `.../dashboard`):
+
+Run it as `bash deploy.sh`, not `./deploy.sh`: this box has neither `/bin/bash` nor
+`/usr/bin/env`, so the shebang cannot execute, and every node CLI inside the script is
+invoked as `node node_modules/<pkg>/...` for the same reason.
+
+## Prereqs on the device (one-time)
+
 ```bash
-sudo sed -i 's#/home/deploy/apps/iq-rest-dashboard/dashboard#/home/deploy/apps/iq-rest-dashboard/current#' <nginx-site-conf>
-sudo nginx -t && sudo systemctl reload nginx   # reload is graceful, 0 downtime
+pnpm install --frozen-lockfile --ignore-scripts
 ```
-nginx now serves the same files through `current`. The first monorepo deploy uploads
-`releases/<sha>/` and atomically repoints `current` → no 404 window.
-Repeat for `iq-rest-public-menu` (bundle dir `public-menu`).
 
-**Rollback:** revert the nginx `root` to the original dir, `nginx -t && reload`.
+`--ignore-scripts` is required: `argon2` and `sharp` are in `onlyBuiltDependencies`
+and have no android build, and there is no compiler here. Prisma `generate` still
+works (it fetches engines on demand and warns `unknown OS "android"` — harmless).
 
-## 3. Node apps: enable pm2 cluster (one-time, brief restart)
+Build-time env files live on the device permanently (gitignored, mode `600`):
 
-Copy `ecosystem.prod.config.js` to the server (e.g. `/home/deploy/`), then:
-```bash
-pm2 delete dashboard-api public-menu-api iq-rest
-pm2 start /home/deploy/ecosystem.prod.config.js
-pm2 save
-pm2 ls            # dashboard-api/public-menu-api should show "cluster", 2 instances
-```
-This is the only step with a short restart (~1-2s per app). After it, every deploy
-uses `pm2 reload` = rolling, zero-downtime for the two cluster APIs (landing stays
-fork → graceful reload).
+| File | Used for |
+| --- | --- |
+| `apps/landing/.env` | `NEXT_PUBLIC_*` at build time |
+| `apps/dashboard-web/.env` | `VITE_API_URL`, `VITE_APP_URL`, maps key, … |
+| `apps/public-menu/.env` | `VITE_GOOGLE_MAPS_KEY` |
+| `apps/dashboard-api/.env`, `apps/public-menu-api/.env` | prod runtime secrets, kept for reference; Nest build does not read them |
 
-**Rollback:** `pm2 delete ...` then `pm2 start <dist> --name ...` (old fork commands).
+All five were copied from the server's `/home/deploy/apps/*/.env` once; the `VITE_*`
+ones were extracted from the deployed bundles.
 
-## 4. Cutover
+## Guards
 
-1. **Freeze the old repos' CI** so two pipelines don't both deploy:
-   in each legacy repo, disable the deploy workflow (rename `deploy.yml` → `deploy.yml.disabled`, or set its triggers to `workflow_dispatch` only). Do NOT delete the repos (landing 301 table / SEO history).
-2. **Deploy from the monorepo:** Actions → "Deploy (manual)" → run for one service
-   first (e.g. `public-menu`), verify, then the rest. Use `run_migrations: true`
-   only when there's a new migration in `packages/db`.
-3. Verify each: health endpoints (`/api/health`), nginx serves `current`, pm2 online.
+- **Per-service state** in `~/.local/state/iq-rest/applied` (`<service> <sha> <lockhash>`),
+  so deploying one target does not block the others; a lock dir prevents overlap.
+- **Dirty worktree** blocks a deploy. `*.tsbuildinfo` is excluded — it is tracked in
+  this repo but rewritten by every build.
+- **Dependency drift**: `$APPS/.iq-rest-lockhash` on the server is compared with the
+  local `pnpm-lock.yaml` hash. If deps changed, the script refuses, because the
+  server's `node_modules` would be stale. Either install deps on the server first, or
+  pass `FORCE=1` and accept the drift.
+- **A failed build never touches prod**: files are copied only after the build
+  succeeds, pm2 restarts only after the copy succeeds.
 
-## 5. Verify zero-downtime (optional)
+## What is shipped, and how it is applied
 
-While a deploy runs, in another shell:
-```bash
-while true; do curl -s -o /dev/null -w "%{http_code}\n" https://<host>/...; sleep 0.3; done
-```
-Expect continuous `200` (no `502`/`404`) for static (symlink swap) and the cluster APIs.
+| Target | Artifact | Apply | Rollback |
+| --- | --- | --- | --- |
+| dashboard-web | `apps/dashboard-web/dist` | `releases/<sha>` + atomic `mv -Tf current`, last 5 kept | repoint `current` to the previous release |
+| public-menu | `apps/public-menu/dist` | same | same |
+| landing | `.next` without `cache/` (~210 MB of 735 MB) | overwrite, old tree kept as `.next.prev`, then `pm2 reload iq-rest` | `cp -a .next.prev .next && pm2 reload iq-rest` |
+| dashboard-api | `apps/dashboard-api/dist` | overwrite, old kept as `dist.prev`, `pm2 reload dashboard-api` | `cp -a dist.prev dist && pm2 reload dashboard-api` |
+| public-menu-api | `apps/public-menu-api/dist` | same, `pm2 reload public-menu-api` (cluster x2) | same |
 
-## Notes / gotchas
+Every target also gets a `DEPLOYED_SHA` file with the deployed commit.
 
-- **No-migration deploy = no DB downtime.** Schema changes must be expand/contract
-  (add nullable col → deploy code → backfill → tighten in a later migration), because
-  during a rolling reload old + new workers run simultaneously against the same DB.
-- **`pnpm deploy` bundles** each Node app self-contained (`out-*/` with prod
-  node_modules incl the generated `@iq-rest/db` client) — the server doesn't run
-  `pnpm install`.
-- **Secrets at rest:** the server's per-app `.env` files are the source for runtime
-  secrets; the monorepo deploy does not overwrite them (unlike some legacy workflows
-  that rewrote `.env` from Actions secrets — fold that back in here if you prefer).
+## Migrations
+
+Prod Postgres listens on localhost only, so `MIGRATE=1` opens
+`ssh -L 5433:localhost:5432` and runs `prisma migrate deploy` from the device through
+the tunnel. Keep schema changes expand/contract: during a rolling reload old and new
+workers run against the same DB.
+
+## Health
+
+`deploy.sh` polls the public URLs after each target (`iq-rest.com`,
+`dashboard.iq-rest.com`, `love-breakfast.com`, `dashboard-api.iq-rest.com/api/health`).
+Manually: those endpoints, `pm2 ls`, and for static targets that `current` points at
+the intended release.
+
+## Gotchas
+
+- **File modes**: tar from android carries `700/600`, and nginx runs as `www-data` —
+  without `--no-same-permissions` + `chmod -R a+rX` the static sites return 403.
+- **landing runtime is `next@15.5.12`** while the lockfile pins `15.5.19`. Builds and
+  boots fine today; if a build ever needs a 15.5.19-only API, sync `next` and
+  `@next/swc-linux-arm64-gnu` on the server first.
+- `next build` on the device falls back to WASM swc and takes ~2 min — expected.
+- The `caniuse-lite is 6 months old` vite warning is noise; `npm run env:check`
+  refreshes it.
+- The five legacy repos are untouched and keep their own history (SEO redirects).
+
+## History
+
+The monorepo cutover from the five legacy repos is complete: the nginx `current`
+symlinks and the pm2 cluster layout are already in place, and the last GitHub Actions
+deploy ran 2026-11-11. Since `b5e5e5bd` all deploys go through `deploy.sh`.
