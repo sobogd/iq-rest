@@ -1,0 +1,17 @@
+{
+  "name": "qrdemo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "lucide-static": "^1.96.0",
+    "simple-icons": "^16.41.0"
+  }
+}
